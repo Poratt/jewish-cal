@@ -14,9 +14,13 @@ import { ColorPickerModule } from 'primeng/colorpicker';
   <div class="color-input-wrapper">
     <label class="color-input-label" for="customColor">
       <input id="customColor" type="color" [(ngModel)]="internalColor" (input)="colorChanged()" class="color-input-hidden">
-      <div class="color-input-display" 
-        [style.background-color]="internalColor()">
-        <i class="pi pi-palette"></i>
+      <div class="color-input-display" [class.with-label]="!!label()" [style.background-color]="label() ? null : internalColor()">
+        @if (label()) {
+          <i class="pi pi-plus"></i>
+          <span class="color-picker-label">{{ label() }}</span>
+        } @else {
+          <i class="pi pi-palette"></i>
+        }
       </div>
     </label>
   </div>
@@ -27,6 +31,7 @@ import { ColorPickerModule } from 'primeng/colorpicker';
 export class ColorPickerComponent {
 
   value = input.required<string>();
+  label = input<string>('');
   valueChange = output<string>();
   internalColor = signal('#000000');   // Internal color state
 

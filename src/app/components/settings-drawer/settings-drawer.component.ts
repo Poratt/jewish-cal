@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule, LowerCasePipe } from '@angular/common';
 
 import { slideDown } from '../../core/constants/animations';
-import { Colors } from '../../core/models/colors';
 import { FontOptions } from '../../core/constants/font-options';
 import { City } from '../../core/models/city';
 import { ViewSettings } from '../../core/models/app-settings';
@@ -20,7 +19,7 @@ import { SliderModule } from 'primeng/slider';
 import { DatePickerModule } from 'primeng/datepicker';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TooltipModule } from 'primeng/tooltip';
-import { ColorPickerComponent } from "../shared/color-picker/color-picker.component";
+import { ThemeColorPickerComponent } from "../shared/theme-color-picker/theme-color-picker.component";
 
 type ExpansionSection = 'events' | 'learning' | 'zmanim' | '';
 type SettingsTab = 'content' | 'design';
@@ -38,7 +37,7 @@ export interface FontOption {
   imports: [
     CommonModule, FormsModule, CheckboxModule, ButtonModule, SelectModule,
     SliderModule, DatePickerModule, InputNumberModule, TooltipModule, LowerCasePipe,
-    ColorPickerComponent
+    ThemeColorPickerComponent
 ],
   animations: [slideDown]
 })
@@ -70,7 +69,6 @@ export class SettingsDrawerComponent {
 
   
   public readonly fontOptions = signal<FontOption[]>(FontOptions);
-  public readonly colors = signal<string[]>(Colors);
   public readonly ZmanimEnumData = signal<EnumData[]>(ZmanimEnumData);
   public readonly LearningEnumData = signal<EnumData[]>(LearningEnumData);
   public readonly ContentSettingsEnumData = signal<EnumData[]>(ContentSettingsEnumData);

@@ -1,0 +1,131 @@
+:host {
+	display: block;
+}
+
+.theme-preview {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin-top: 4px;
+	margin-bottom: 12px;
+
+	.preview-day {
+		min-height: 86px;
+		padding: 8px;
+		border-radius: 12px;
+		border: 1px solid var(--grey-100);
+		background: white;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+
+		.preview-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-start;
+		}
+
+		.preview-heb {
+			font-size: 9px;
+			color: var(--grey-500);
+		}
+
+		.preview-greg {
+			font-size: 22px;
+			line-height: 1;
+			font-weight: 500;
+		}
+
+		.preview-event {
+			font-size: 9px;
+			color: var(--grey-500);
+			text-align: left;
+		}
+
+		&.preview-friday {
+			border-color: color-mix(in srgb, var(--theme-color) 15%, white);
+			--mixed-bg-color: color-mix(in srgb, var(--theme-color) var(--theme-opacity), white);
+			background-image: linear-gradient(to top, var(--mixed-bg-color), white);
+			background-size: 100% 55%;
+			background-repeat: no-repeat;
+			background-position: bottom;
+		}
+
+		&.preview-saturday {
+			border-color: color-mix(in srgb, var(--theme-color) 25%, white);
+			background: color-mix(in srgb, var(--theme-color) var(--theme-opacity), white);
+		}
+
+		&.preview-friday,
+		&.preview-saturday {
+			.preview-greg,
+			.preview-heb {
+				background: linear-gradient(
+					135deg,
+					var(--theme-color),
+					var(--theme-color),
+					var(--theme-color),
+					color-mix(in srgb, var(--theme-color) 50%, var(--grey-500))
+				);
+				-webkit-background-clip: text;
+				-webkit-text-fill-color: transparent;
+				background-clip: text;
+			}
+
+			.preview-event {
+				color: color-mix(in srgb, var(--theme-color) 50%, black);
+			}
+		}
+	}
+}
+
+.color-options-container {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	padding: 2px;
+}
+
+.color-swatch {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 30px;
+	width: 30px;
+	border-radius: 50%;
+	box-sizing: border-box;
+	padding: 0;
+	cursor: pointer;
+	border: 2px solid transparent;
+	transition:
+		transform 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+		border-color 0.15s,
+		box-shadow 0.15s;
+	position: relative;
+	flex: 0 0 30px;
+
+	.pi {
+		font-size: 11px;
+		color: white;
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+	}
+
+	&:hover {
+		transform: scale(1.1);
+	}
+
+	&:active {
+		transform: scale(0.95);
+	}
+
+	&.selected {
+		border-color: white;
+		box-shadow: 0 0 0 2px var(--swatch-color);
+		transform: scale(1.05);
+	}
+}
+
+.custom-color-picker {
+	margin-top: 10px;
+}

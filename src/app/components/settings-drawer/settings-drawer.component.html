@@ -200,22 +200,11 @@
 
 				<div class="setting-group group-divider">
 					<div class="group-title"><span class="pi pi-palette"></span><span>ערכת צבעים</span></div>
-					<div class="color-options-container">
-						@for (color of colors(); track color) {
-							<div
-								class="color-swatch animated-item"
-								[style.background-color]="color"
-								[class.selected]="themeColor() === color"
-								(click)="onSettingUpdate('themeColor', color)"
-							></div>
-						}
-						<app-color-picker
-							class="animated-item"
-							[value]="themeColor()"
-							(valueChange)="onSettingUpdate('themeColor', $event)"
-						>
-						</app-color-picker>
-					</div>
+					<app-theme-color-picker
+						[value]="themeColor()"
+						[opacity]="themeOpacity()"
+						(valueChange)="onSettingUpdate('themeColor', $event)"
+					></app-theme-color-picker>
 				</div>
 
 				<div class="setting-group">
