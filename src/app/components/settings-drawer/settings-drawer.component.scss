@@ -93,6 +93,11 @@
 		padding: 10px 4px 8px;
 		border-top: 1px solid var(--grey-100);
 		background: white;
+
+		> p-button {
+			display: block;
+			width: 100%;
+		}
 	}
 
 	.location-row {
@@ -414,33 +419,50 @@
 	.copies-field {
 		width: 88px;
 	}
-
 	.month-stepper {
 		display: flex;
 		align-items: center;
-		height: 38px;
-		border: 1px solid #d1d5db;
-		border-radius: 9999px;
-		overflow: hidden;
-		background: #ffffff;
+		border-radius: 24px !important;
+		border: 1px solid var(--grey-200) !important;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
+		transition: all 0.2s ease-in-out !important;
+		background: linear-gradient(0deg, var(--grey-50), white) !important;
+		outline: none;
+		height: 36px;
+		font-size: 12px !important;
+
+		&:hover {
+			border-color: var(--grey-300) !important;
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06) !important;
+		}
+
+		&:focus,
+		&:focus-within,
+		&:active,
+		&.p-select-open {
+			border-color: var(--primary-200) !important;
+			box-shadow: 0 4px 12px var(--primary-50) !important;
+		}
 
 		.stepper-btn.p-inputnumber-button {
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			width: 28px;
-			min-width: 28px;
-			height: 100%;
+			width: 24px;
+			min-width: 24px;
+			height: 24px;
 			border: none !important;
 			background: transparent !important;
-			color: #6b7280;
+			color: var(--grey-600);
 			padding: 0;
 			box-shadow: none !important;
-			border-radius: 0;
+			border-radius: 50%;
 			transition: background-color 0.2s ease;
+			margin-inline: 4px;
 
 			.pi {
-				font-size: 10px;
+				font-size: 9px;
+				font-weight: 600;
 			}
 
 			&:hover {
@@ -480,14 +502,12 @@
 		}
 	}
 
-	.print-submit-wrap {
-		width: 100%;
-	}
-
 	::ng-deep .print-submit-btn.p-button {
 		width: 100%;
 		justify-content: center;
+		box-sizing: border-box;
 		margin-top: 2px;
+		display: flex;
 	}
 }
 

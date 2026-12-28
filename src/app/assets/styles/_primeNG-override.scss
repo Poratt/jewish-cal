@@ -20,7 +20,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		
+
 		.p-button-icon {
 			font-size: $icon-size !important;
 		}
@@ -34,7 +34,6 @@
 .xs-icon {
 	@include icon-button(20px, 2px, 12px);
 }
-
 
 /* Split Button */
 p-splitbutton {
@@ -111,6 +110,7 @@ textarea,
 	transition: all 0.2s ease-in-out !important;
 	background: linear-gradient(0deg, var(--grey-50), white) !important;
 	outline: none;
+	height: 36px;
 	font-size: 12px !important;
 
 	&::placeholder,
@@ -210,11 +210,9 @@ p-selectitem:last-child .p-select-option {
 	}
 }
 
-
 /* MultiSelect */
 .p-multiselect {
 	width: 100%;
-
 
 	svg.p-multiselect-dropdown-icon.p-icon {
 		display: none;
@@ -265,10 +263,9 @@ input.p-inputtext.p-inputnumber-input {
 }
 
 .p-inputnumber-stacked {
-	
 	.p-inputnumber-input {
 		padding-inline: 16px !important;
-    	text-align: center!important;
+		text-align: center !important;
 	}
 	.p-inputnumber-button {
 		position: absolute !important;
@@ -390,7 +387,9 @@ input.p-inputtext.p-inputnumber-input {
 	&:has(.delete-btn) {
 		position: relative;
 		&::after {
-			transition: height 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+			transition:
+				height 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+				background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 			content: '';
 			position: absolute;
 			left: 6px;
