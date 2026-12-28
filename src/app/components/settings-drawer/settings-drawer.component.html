@@ -154,6 +154,42 @@
                 </p-select>
         </div>
 		<div class="setting-row">
+            <div class="sub-title with-note">
+                <span>גודל מספר לועזי</span>
+                <small>{{ gregorianDateFontSize() }}px</small>
+            </div>
+            <div class="mx-2 p-2">
+                <p-slider [ngModel]="gregorianDateFontSize()" (onChange)="onSettingUpdate('gregorianDateFontSize', $event.value)" [min]="12" [max]="36" [step]="1"></p-slider>
+            </div>
+        </div>
+		<div class="setting-row">
+            <div class="sub-title with-note">
+                <span>עובי מספר לועזי</span>
+                <small>{{ gregorianDateFontWeight() }}</small>
+            </div>
+            <div class="mx-2 p-2">
+                <p-slider [ngModel]="gregorianDateFontWeight()" (onChange)="onSettingUpdate('gregorianDateFontWeight', $event.value)" [min]="300" [max]="900" [step]="100"></p-slider>
+            </div>
+        </div>
+		<div class="setting-row">
+            <div class="sub-title with-note">
+                <span>גודל תאריך עברי</span>
+                <small>{{ hebrewDateFontSize() }}px</small>
+            </div>
+            <div class="mx-2 p-2">
+                <p-slider [ngModel]="hebrewDateFontSize()" (onChange)="onSettingUpdate('hebrewDateFontSize', $event.value)" [min]="8" [max]="24" [step]="1"></p-slider>
+            </div>
+        </div>
+		<div class="setting-row">
+            <div class="sub-title with-note">
+                <span>עובי תאריך עברי</span>
+                <small>{{ hebrewDateFontWeight() }}</small>
+            </div>
+            <div class="mx-2 p-2">
+                <p-slider [ngModel]="hebrewDateFontWeight()" (onChange)="onSettingUpdate('hebrewDateFontWeight', $event.value)" [min]="300" [max]="900" [step]="100"></p-slider>
+            </div>
+        </div>
+		<div class="setting-row">
             <span class="sub-title">ערכת צבעים</span>
             <div class="color-options-container">
                 @for (color of colors(); track color) {

@@ -177,15 +177,16 @@
 			}
 
 			.day-gregorian-date {
-				font-weight: 500;
-				font-size: 20px;
+				font-weight: var(--greg-day-weight, 500);
+				font-size: var(--greg-day-size, 20px);
+				line-height: 1;
 				margin-top: -2px;
 
 				@media (min-width: $sm) {
-					font-size: 24px;
+					font-size: calc(var(--greg-day-size, 20px) * 1.2);
 				}
 				@media (min-width: $md) {
-					font-size: 32px;
+					font-size: calc(var(--greg-day-size, 20px) * 1.6);
 				}
 			}
 
@@ -280,16 +281,17 @@
 				width: 100%;
 
 				.day-hebrew-date {
-					line-height: 12px;
-					font-size: 10px;
+					line-height: 1.2;
+					font-weight: var(--heb-day-weight, 400);
+					font-size: var(--heb-day-size, 10px);
 					padding: 2px;
 					width: 100%;
 
 					@media (min-width: $sm) {
-						font-size: 12px;
+						font-size: calc(var(--heb-day-size, 10px) * 1.2);
 					}
 					@media (min-width: $md) {
-						font-size: 14px;
+						font-size: calc(var(--heb-day-size, 10px) * 1.4);
 					}
 				}
 			}
@@ -416,6 +418,11 @@
 
 	.calender-wrapper .days .day .day-content {
 		display: flex !important;
+	}
+
+	.calender-wrapper .header-wrapper .header-contents .header-group .header-date-block .header-item {
+		font-size: 24px;
+		font-weight: 800;
 	}
 }
 @media print {

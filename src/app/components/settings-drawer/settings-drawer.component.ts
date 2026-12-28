@@ -53,6 +53,10 @@ export class SettingsDrawerComponent {
   public themeColor = this.settingsService.themeColorSignal;
   public selectedFont = this.settingsService.selectedFontSignal;
   public themeOpacity = this.settingsService.themeOpacitySignal;
+  public gregorianDateFontSize = this.settingsService.gregorianDateFontSizeSignal;
+  public gregorianDateFontWeight = this.settingsService.gregorianDateFontWeightSignal;
+  public hebrewDateFontSize = this.settingsService.hebrewDateFontSizeSignal;
+  public hebrewDateFontWeight = this.settingsService.hebrewDateFontWeightSignal;
 
   public expandedSection = signal<ExpansionSection>('events')
   public isLocating = signal<boolean>(false);

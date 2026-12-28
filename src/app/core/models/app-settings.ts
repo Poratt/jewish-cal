@@ -7,6 +7,10 @@ export interface ViewSettings {
 	themeColor: string;
 	themeOpacity: number;
 	font: string;
+	gregorianDateFontSize: number;
+	gregorianDateFontWeight: number;
+	hebrewDateFontSize: number;
+	hebrewDateFontWeight: number;
 }
 
 export interface AppSettings {

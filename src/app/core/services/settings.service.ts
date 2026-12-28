@@ -29,6 +29,10 @@ export class SettingsService {
 	public readonly themeColorSignal: Signal<string>;
 	public readonly selectedFontSignal: Signal<string>;
 	public readonly themeOpacitySignal: Signal<number>;
+	public readonly gregorianDateFontSizeSignal: Signal<number>;
+	public readonly gregorianDateFontWeightSignal: Signal<number>;
+	public readonly hebrewDateFontSizeSignal: Signal<number>;
+	public readonly hebrewDateFontWeightSignal: Signal<number>;
 	public readonly zmanimMethodSignal: Signal<ZmanimMethodType>;
 	
 	// These signals are for temporary data and are not saved.
@@ -50,6 +54,10 @@ export class SettingsService {
 		this.themeColorSignal = computed(() => this.settingsSource().view.themeColor);
 		this.selectedFontSignal = computed(() => this.settingsSource().view.font);
 		this.themeOpacitySignal = computed(() => this.settingsSource().view.themeOpacity);
+		this.gregorianDateFontSizeSignal = computed(() => this.settingsSource().view.gregorianDateFontSize);
+		this.gregorianDateFontWeightSignal = computed(() => this.settingsSource().view.gregorianDateFontWeight);
+		this.hebrewDateFontSizeSignal = computed(() => this.settingsSource().view.hebrewDateFontSize);
+		this.hebrewDateFontWeightSignal = computed(() => this.settingsSource().view.hebrewDateFontWeight);
 		this.zmanimMethodSignal = computed(() => this.settingsSource().zmanimMethod);
 
 		this.userCurrentLocationSignal = this.userCurrentLocationSource.asReadonly();
@@ -155,19 +163,23 @@ export class SettingsService {
 
 	private loadSettings(): AppSettings {
 		const savedItem = localStorage.getItem(this.SETTINGS_KEY);
-		
+		const defaults = this.getDefaultSettings();
+
 		if (savedItem) {
 			try {
-				// Simply parse and return the saved settings.
-				const parsedSettings = JSON.parse(savedItem);
-				return parsedSettings;
+				const parsedSettings = JSON.parse(savedItem) as Partial<AppSettings>;
+				return {
+					...defaults,
+					...parsedSettings,
+					view: { ...defaults.view, ...(parsedSettings.view ?? {}) },
+					content: parsedSettings.content ?? defaults.content,
+				};
 			} catch (e) {
 				console.error("Could not read saved settings. Using defaults.", e);
 			}
 		}
 
-		// If nothing is saved or parsing failed, return default settings.
-		return this.getDefaultSettings();
+		return defaults;
 	}
 
 	private getDefaultSettings(): AppSettings {
@@ -177,6 +189,10 @@ export class SettingsService {
 				themeColor: '#3b82f6',
 				themeOpacity: 4,
 				font: "'Fredoka', sans-serif",
+				gregorianDateFontSize: 20,
+				gregorianDateFontWeight: 500,
+				hebrewDateFontSize: 10,
+				hebrewDateFontWeight: 400,
 			},
 			content: JSON.parse(JSON.stringify(ContentSettingsDefault)),
 			location: null,

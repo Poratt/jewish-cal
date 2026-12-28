@@ -5,7 +5,11 @@
         <div class="calender-wrapper" 
             [style.--grid-border-color]="'hsl(0, 0%, ' + borderBrightness() + '%)'"
             [style.--theme-color]="themeColor()" 
-            [style.--theme-opacity]="themeOpacity() + '%'">
+            [style.--theme-opacity]="themeOpacity() + '%'"
+            [style.--greg-day-size]="gregorianDateFontSize() + 'px'"
+            [style.--greg-day-weight]="gregorianDateFontWeight()"
+            [style.--heb-day-size]="hebrewDateFontSize() + 'px'"
+            [style.--heb-day-weight]="hebrewDateFontWeight()">
             <!-- Calendar Header for Print -->
             <div class="header-wrapper">
                 <div class="header-contents">
@@ -143,7 +147,11 @@
 <!-- Main Interactive View Container -->
 @if (!isPrintingMode()) {
 <div class="calender-wrapper" [style.--grid-border-color]="'hsl(0, 0%, ' + borderBrightness() + '%)'"
-    [style.--theme-color]="themeColor()" [style.--theme-opacity]="themeOpacity() + '%'">
+    [style.--theme-color]="themeColor()" [style.--theme-opacity]="themeOpacity() + '%'"
+    [style.--greg-day-size]="gregorianDateFontSize() + 'px'"
+    [style.--greg-day-weight]="gregorianDateFontWeight()"
+    [style.--heb-day-size]="hebrewDateFontSize() + 'px'"
+    [style.--heb-day-weight]="hebrewDateFontWeight()">
     <!-- Calendar Header -->
     <div class="header-wrapper" (wheel)="onMouseWheel($event)">
         <div class="header-contents">

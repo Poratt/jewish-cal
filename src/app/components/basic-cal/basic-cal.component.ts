@@ -56,6 +56,10 @@ export class BasicCalComponent implements OnInit, OnDestroy {
   public themeColor = this.settingsService.themeColorSignal;
   public themeOpacity = this.settingsService.themeOpacitySignal;
   public currentFont = this.settingsService.selectedFontSignal;
+  public gregorianDateFontSize = this.settingsService.gregorianDateFontSizeSignal;
+  public gregorianDateFontWeight = this.settingsService.gregorianDateFontWeightSignal;
+  public hebrewDateFontSize = this.settingsService.hebrewDateFontSizeSignal;
+  public hebrewDateFontWeight = this.settingsService.hebrewDateFontWeightSignal;
 
   public currentDate = new Date();
   public calenderDate = new Date();
