@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule, LowerCasePipe } from '@angular/common';
 
@@ -23,6 +23,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ColorPickerComponent } from "../shared/color-picker/color-picker.component";
 
 type ExpansionSection = 'events' | 'learning' | 'zmanim' | '';
+type SettingsTab = 'content' | 'design';
 
 export interface FontOption {
   name: string;
@@ -44,6 +45,7 @@ export interface FontOption {
 export class SettingsDrawerComponent {
 
   public readonly settingsService = inject(SettingsService);
+  public close = output<void>();
 
   public contentSettings = this.settingsService.contentSettingsSignal;
   public selectedLocation = this.settingsService.selectedLocationSignal;
@@ -59,6 +61,7 @@ export class SettingsDrawerComponent {
   public hebrewDateFontWeight = this.settingsService.hebrewDateFontWeightSignal;
 
   public expandedSection = signal<ExpansionSection>('events')
+  public activeTab = signal<SettingsTab>('content');
   public isLocating = signal<boolean>(false);
 
   public printSets = signal<number>(1);
@@ -148,6 +151,36 @@ export class SettingsDrawerComponent {
         await this.settingsService.setCurrentLocation();
     } finally {
         this.isLocating.set(false);
+    }
+  }
+
+  public onPrintStartChange(date: Date | null): void {
+    if (!date) return;
+    const start = new Date(date.getFullYear(), date.getMonth(), 1);
+    this.printStartDate.set(start);
+    const end = this.printEndDate();
+    if (start > end) {
+      this.printEndDate.set(new Date(start));
+    }
+  }
+
+  public onPrintEndChange(date: Date | null): void {
+    if (!date) return;
+    const end = new Date(date.getFullYear(), date.getMonth(), 1);
+    this.printEndDate.set(end);
+    const start = this.printStartDate();
+    if (end < start) {
+      this.printStartDate.set(new Date(end));
+    }
+  }
+
+  public stepPrintMonth(field: 'start' | 'end', delta: number): void {
+    const base = field === 'start' ? this.printStartDate() : this.printEndDate();
+    const next = new Date(base.getFullYear(), base.getMonth() + delta, 1);
+    if (field === 'start') {
+      this.onPrintStartChange(next);
+    } else {
+      this.onPrintEndChange(next);
     }
   }
 

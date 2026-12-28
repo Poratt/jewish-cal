@@ -1,15 +1,208 @@
 <div class="settings-container" [style.--theme-color]="settingsService.themeColorSignal()">
-    <div class="setting-section-wrapper">
-        <div class="title">
-            <span class="pi pi-cog"></span>
-            <span>הגדרות כלליות</span>
+    <div class="drawer-top">
+        <div class="drawer-header-row">
+            <div class="settings-tabs">
+                <button type="button" class="settings-tab" [class.active]="activeTab() === 'content'" (click)="activeTab.set('content')">
+                    <span class="pi pi-list"></span>
+                    <span>תוכן</span>
+                </button>
+                <button type="button" class="settings-tab" [class.active]="activeTab() === 'design'" (click)="activeTab.set('design')">
+                    <span class="pi pi-palette"></span>
+                    <span>עיצוב</span>
+                </button>
+            </div>
+            <p-button class="no-print sm-icon close-btn" severity="secondary" [rounded]="true" icon="pi pi-times" (click)="close.emit()" [ariaLabel]="'Close menu'"></p-button>
         </div>
+    </div>
 
-        <div class="setting-row">
-            <div class="sub-title">
+    <div class="drawer-body">
+        @if (activeTab() === 'content') {
+        <div class="tab-panel">
+            <div class="setting-row">
+                <div class="sub-title expandable-header" (click)="toggleExpansion('events')">
+                    <div class="flex items-center gap-1">
+                        <span class="section-icon pi pi-align-justify"></span>
+                        <span class="section-name">אירועים</span>
+                    </div>
+                    <span class="pi pi-angle-down expansion-icon" [class.rotated]="expandedSection() == 'events'"></span>
+                </div>
+                <div class="filters-wrapper expandable" [class.expanded]="expandedSection() == 'events'">
+                    @for(item of ContentSettingsEnumData(); track item.key) {
+                    <a class="filter-item animated-item"
+                        [class.active]="contentSettings()[item.key]"
+                        (click)="onContentSettingChange(contentSettings()[item.key], item.key, 'general')">
+                        <span class="label">{{ item.hebName }}</span>
+                    </a>
+                    }
+                </div>
+            </div>
+            <div class="setting-row">
+                <div class="sub-title with-note expandable-header" (click)="toggleExpansion('learning')">
+                    <div class="flex items-center gap-1">
+                        <span class="section-icon pi pi-book"></span>
+                        <span class="section-name">לימוד יומי</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <small>בחר עד {{maxLearningToShow()}}</small>
+                        <span class="pi pi-angle-down expansion-icon" [class.rotated]="expandedSection() == 'learning'"></span>
+                    </div>
+                </div>
+                <div class="filters-wrapper expandable" [class.expanded]="expandedSection() == 'learning'">
+                    @for(item of LearningEnumData(); track item.key) {
+                    <a class="filter-item animated-item"
+                        [class.disabled]="!contentSettings().dailyLearningVisibility[item.key] && learningCheckedCount() >= maxLearningToShow()"
+                        [class.active]="contentSettings().dailyLearningVisibility[item.key]"
+                        (click)="onContentSettingChange(contentSettings().dailyLearningVisibility[item.key], item.key, 'dailyLearning')">
+                        <span class="label">{{ item.hebName }}</span>
+                    </a>
+                    }
+                </div>
+            </div>
+            <div class="setting-row">
+                <div class="sub-title with-note expandable-header" (click)="toggleExpansion('zmanim')">
+                    <div class="flex items-center gap-1">
+                        <span class="section-icon pi pi-clock"></span>
+                        <span class="section-name">זמני היום</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <small>בחר עד {{maxZmanimToShow()}}</small>
+                        <span class="pi pi-angle-down expansion-icon" [class.rotated]="expandedSection() == 'zmanim'"></span>
+                    </div>
+                </div>
+                <div class="filters-wrapper expandable" [class.expanded]="expandedSection() == 'zmanim'">
+                    @for(item of ZmanimEnumData(); track item.key) {
+                    <a class="filter-item animated-item"
+                        [class.disabled]="!contentSettings().zmanimVisibility[item.key] && zmanimCheckedCount() >= maxZmanimToShow()"
+                        [class.active]="contentSettings().zmanimVisibility[item.key]"
+                        (click)="onContentSettingChange(contentSettings().zmanimVisibility[item.key], item.key, 'zmanim')">
+                        <span class="label">{{ item.hebName }}</span>
+                    </a>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+
+        @if (activeTab() === 'design') {
+        <div class="tab-panel design-panel">
+            <div class="setting-group">
+                <div class="group-title"><span class="pi pi-language"></span><span>פונט</span></div>
+                <p-select
+                    appendTo="body"
+                    [ngModel]="selectedFont()"
+                    (ngModelChange)="onSettingUpdate('font', $event)"
+                    [options]="fontOptions()" optionLabel="name"
+                    optionValue="value"
+                    placeholder="בחר פונט" class="w-full">
+                    <ng-template pTemplate="item" let-option>
+                        <div class="font-option">
+                            <div class="font-name">{{ option.name }}</div>
+                            <div class="font-preview" [style.fontFamily]="option.value">
+                                כ״ה אלול תשפ״ה • 25 September 2025
+                            </div>
+                        </div>
+                    </ng-template>
+                    <ng-template pTemplate="selectedItem" let-option>
+                        <div [style.fontFamily]="option.value">
+                            {{ option.name }}
+                        </div>
+                    </ng-template>
+                </p-select>
+            </div>
+
+            <div class="setting-group">
+                <div class="group-title">טיפוגרפיה</div>
+
+                <div class="slider-control">
+                    <div class="slider-label-row">
+                        <span class="slider-label">גודל מספר לועזי</span>
+                        <span class="slider-value">{{ gregorianDateFontSize() }}px</span>
+                    </div>
+                    <div class="slider-wrap">
+                        <p-slider [ngModel]="gregorianDateFontSize()" (onChange)="onSettingUpdate('gregorianDateFontSize', $event.value)" [min]="12" [max]="36" [step]="1"></p-slider>
+                    </div>
+                </div>
+
+                <div class="slider-control">
+                    <div class="slider-label-row">
+                        <span class="slider-label">עובי מספר לועזי</span>
+                        <span class="slider-value">{{ gregorianDateFontWeight() }}</span>
+                    </div>
+                    <div class="slider-wrap">
+                        <p-slider [ngModel]="gregorianDateFontWeight()" (onChange)="onSettingUpdate('gregorianDateFontWeight', $event.value)" [min]="300" [max]="900" [step]="100"></p-slider>
+                    </div>
+                </div>
+
+                <div class="slider-control">
+                    <div class="slider-label-row">
+                        <span class="slider-label">גודל תאריך עברי</span>
+                        <span class="slider-value">{{ hebrewDateFontSize() }}px</span>
+                    </div>
+                    <div class="slider-wrap">
+                        <p-slider [ngModel]="hebrewDateFontSize()" (onChange)="onSettingUpdate('hebrewDateFontSize', $event.value)" [min]="8" [max]="24" [step]="1"></p-slider>
+                    </div>
+                </div>
+
+                <div class="slider-control">
+                    <div class="slider-label-row">
+                        <span class="slider-label">עובי תאריך עברי</span>
+                        <span class="slider-value">{{ hebrewDateFontWeight() }}</span>
+                    </div>
+                    <div class="slider-wrap">
+                        <p-slider [ngModel]="hebrewDateFontWeight()" (onChange)="onSettingUpdate('hebrewDateFontWeight', $event.value)" [min]="300" [max]="900" [step]="100"></p-slider>
+                    </div>
+                </div>
+            </div>
+
+            <div class="setting-group group-divider">
+                <div class="group-title"><span class="pi pi-palette"></span><span>ערכת צבעים</span></div>
+                <div class="color-options-container">
+                    @for (color of colors(); track color) {
+                    <div class="color-swatch animated-item"
+                        [style.background-color]="color"
+                        [class.selected]="themeColor() === color"
+                        (click)="onSettingUpdate('themeColor', color)">
+                    </div>
+                    }
+                    <app-color-picker class="animated-item"
+                        [value]="themeColor()"
+                        (valueChange)="onSettingUpdate('themeColor', $event)">
+                    </app-color-picker>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <div class="group-title">בהירות</div>
+
+                <div class="slider-control">
+                    <div class="slider-label-row">
+                        <span class="slider-label">בהירות רקע</span>
+                        <span class="slider-value">{{ themeOpacity() }}</span>
+                    </div>
+                    <div class="slider-wrap">
+                        <p-slider [ngModel]="themeOpacity()" (onChange)="onSettingUpdate('themeOpacity', $event.value)" [min]="1" [max]="10" [step]="0.5"></p-slider>
+                    </div>
+                </div>
+
+                <div class="slider-control">
+                    <div class="slider-label-row">
+                        <span class="slider-label">בהירות גבול</span>
+                        <span class="slider-value">{{ borderBrightness() }}</span>
+                    </div>
+                    <div class="slider-wrap">
+                        <p-slider [ngModel]="borderBrightness()" (onChange)="onSettingUpdate('borderBrightness', $event.value)" [min]="0" [max]="100"></p-slider>
+                    </div>
+                </div>
+            </div>
+        </div>
+        }    </div>
+
+    <div class="drawer-footer">
+        <div class="location-row">
+            <span class="sub-title location-label section-title">
                 <span class="pi pi-map-marker"></span>
                 <span>מיקום</span>
-            </div>
+            </span>
             <p-select #locationDropdown
                 [ngModel]="selectedLocation()"
                 (ngModelChange)="onSettingUpdate('location', $event)"
@@ -17,16 +210,16 @@
                 optionLabel="cityHeb"
                 [group]="true"
                 [filter]="true"
-                filterBy="cityHeb" 
-                placeholder="בחר עיר" 
-                class="w-full">
+                filterBy="cityHeb"
+                placeholder="בחר עיר"
+                class="location-select">
                 <ng-template pTemplate="header">
                     @if (showLocationResetButton()) {
                     <div class="flex items-center justify-center p-2">
-                        <p-button 
-                            size="small" 
-                            severity="secondary" 
-                            type="button" 
+                        <p-button
+                            size="small"
+                            severity="secondary"
+                            type="button"
                             [loading]="isLocating()"
                             icon="pi pi-compass"
                             label="השתמש במיקום הנוכחי"
@@ -53,179 +246,9 @@
                 </ng-template>
             </p-select>
         </div>
-    </div>
 
-    <div class="setting-section-wrapper min-h-96 max-h-96 h-96 overflow-hidden">
-        <div class="title">
-            <span class="pi pi-list"></span>
-            <span>תוכן</span>
-        </div>
-        <div class="setting-row">
-            <div class="sub-title expandable-header" (click)="toggleExpansion('events')">
-                <div class="flex items-center gap-1">
-                    <span class="section-icon pi pi-align-justify"></span>
-                    <span class="section-name">אירועים</span>
-                </div>
-                <span class="pi pi-angle-down expansion-icon" [class.rotated]="expandedSection() == 'events'"></span>
-            </div>
-            <div class="filters-wrapper expandable" [class.expanded]="expandedSection() == 'events'">
-                @for(item of ContentSettingsEnumData(); track item.key) {
-                <a class="filter-item animated-item"
-                    [class.active]="contentSettings()[item.key]"
-                    (click)="onContentSettingChange(contentSettings()[item.key], item.key, 'general')">
-                    <span class="label">{{ item.hebName }}</span>
-                </a>
-                }
-            </div>
-        </div>
-        <div class="setting-row">
-            <div class="sub-title with-note expandable-header" (click)="toggleExpansion('learning')">
-                <div class="flex items-center gap-1">
-					<span class="section-icon pi pi-book"></span>
-					<span class="section-name">לימוד יומי</span>
-				</div>
-                <div class="flex items-center gap-1">
-                    <small>בחר עד {{maxLearningToShow()}}</small>
-                    <span class="pi pi-angle-down expansion-icon" [class.rotated]="expandedSection() == 'learning'"></span>
-                </div>
-            </div>
-            <div class="filters-wrapper expandable" [class.expanded]="expandedSection() == 'learning'">
-                @for(item of LearningEnumData(); track item.key) {
-                <a class="filter-item animated-item"
-                    [class.disabled]="!contentSettings().dailyLearningVisibility[item.key] && learningCheckedCount() >= maxLearningToShow()"
-                    [class.active]="contentSettings().dailyLearningVisibility[item.key]"
-                    (click)="onContentSettingChange(contentSettings().dailyLearningVisibility[item.key], item.key, 'dailyLearning')">
-                    <span class="label">{{ item.hebName }}</span>
-                </a>
-                }
-            </div>
-        </div>
-        <div class="setting-row">
-            <div class="sub-title with-note expandable-header" (click)="toggleExpansion('zmanim')">
-                <div class="flex items-center gap-1">
-					<span class="section-icon pi pi-clock"></span>
-					<span class="section-name">זמני היום</span>
-				</div>
-                <div class="flex items-center gap-1">
-                    <small>בחר עד {{maxZmanimToShow()}}</small>
-                    <span class="pi pi-angle-down expansion-icon" [class.rotated]="expandedSection() == 'zmanim'"></span>
-                </div>
-            </div>
-            <div class="filters-wrapper expandable" [class.expanded]="expandedSection() == 'zmanim'">
-                @for(item of ZmanimEnumData(); track item.key) {
-                <a class="filter-item animated-item"
-                    [class.disabled]="!contentSettings().zmanimVisibility[item.key] && zmanimCheckedCount() >= maxZmanimToShow()"
-                    [class.active]="contentSettings().zmanimVisibility[item.key]"
-                    (click)="onContentSettingChange(contentSettings().zmanimVisibility[item.key], item.key, 'zmanim')">
-                    <span class="label">{{ item.hebName }}</span>
-                </a>
-                }
-            </div>
-        </div>
-    </div>
+        <div class="footer-divider"></div>
 
-    <div class="setting-section-wrapper">
-        <div class="title">
-            <span class="pi pi-palette"></span>
-            <span>עיצוב</span>
-        </div>
-        <div class="setting-row">
-            <span class="sub-title">פונט</span>
-				<p-select
-                    appendTo="body"
-                    [ngModel]="selectedFont()"
-                    (ngModelChange)="onSettingUpdate('font', $event)"
-                    [options]="fontOptions()" optionLabel="name"
-                    optionValue="value"
-                    placeholder="בחר פונט" class="w-full">
-                    <ng-template pTemplate="item" let-option>
-                        <div class="font-option">
-                            <div class="font-name">{{ option.name }}</div>
-                            <div class="font-preview" [style.fontFamily]="option.value">
-                                כ״ה אלול תשפ״ה • 25 September 2025
-                            </div>
-                        </div>
-                    </ng-template>
-                    <ng-template pTemplate="selectedItem" let-option>
-                        <div [style.fontFamily]="option.value">
-                            {{ option.name }}
-                        </div>
-                    </ng-template>
-                </p-select>
-        </div>
-		<div class="setting-row">
-            <div class="sub-title with-note">
-                <span>גודל מספר לועזי</span>
-                <small>{{ gregorianDateFontSize() }}px</small>
-            </div>
-            <div class="mx-2 p-2">
-                <p-slider [ngModel]="gregorianDateFontSize()" (onChange)="onSettingUpdate('gregorianDateFontSize', $event.value)" [min]="12" [max]="36" [step]="1"></p-slider>
-            </div>
-        </div>
-		<div class="setting-row">
-            <div class="sub-title with-note">
-                <span>עובי מספר לועזי</span>
-                <small>{{ gregorianDateFontWeight() }}</small>
-            </div>
-            <div class="mx-2 p-2">
-                <p-slider [ngModel]="gregorianDateFontWeight()" (onChange)="onSettingUpdate('gregorianDateFontWeight', $event.value)" [min]="300" [max]="900" [step]="100"></p-slider>
-            </div>
-        </div>
-		<div class="setting-row">
-            <div class="sub-title with-note">
-                <span>גודל תאריך עברי</span>
-                <small>{{ hebrewDateFontSize() }}px</small>
-            </div>
-            <div class="mx-2 p-2">
-                <p-slider [ngModel]="hebrewDateFontSize()" (onChange)="onSettingUpdate('hebrewDateFontSize', $event.value)" [min]="8" [max]="24" [step]="1"></p-slider>
-            </div>
-        </div>
-		<div class="setting-row">
-            <div class="sub-title with-note">
-                <span>עובי תאריך עברי</span>
-                <small>{{ hebrewDateFontWeight() }}</small>
-            </div>
-            <div class="mx-2 p-2">
-                <p-slider [ngModel]="hebrewDateFontWeight()" (onChange)="onSettingUpdate('hebrewDateFontWeight', $event.value)" [min]="300" [max]="900" [step]="100"></p-slider>
-            </div>
-        </div>
-		<div class="setting-row">
-            <span class="sub-title">ערכת צבעים</span>
-            <div class="color-options-container">
-                @for (color of colors(); track color) {
-                <div class="color-swatch animated-item" 
-                    [style.background-color]="color"
-                    [class.selected]="themeColor() === color"
-                    (click)="onSettingUpdate('themeColor', color)">
-                </div>
-                }
-                <app-color-picker class="animated-item"
-                    [value]="themeColor()"
-                    (valueChange)="onSettingUpdate('themeColor', $event)">
-                </app-color-picker>
-            </div>
-        </div>
-        <div class="setting-row">
-            <div class="sub-title">
-            <span class="pi pi-sliders-h"></span>
-            <span class="">בהירות רקע</span>
-        </div>
-            <div class="mx-2 p-2" >
-                <p-slider [ngModel]="themeOpacity()" (onChange)="onSettingUpdate('themeOpacity', $event.value)" [min]="1" [max]="10" [step]="0.5"></p-slider>
-            </div>
-        </div>
-         <div class="setting-row">
-            <div class="sub-title">
-            <span class="pi pi-sliders-h"></span>
-            <span class="">בהירות גבול</span>
-        </div>
-            <div class="mx-2 p-2" >
-                <p-slider [ngModel]="borderBrightness()" (onChange)="onSettingUpdate('borderBrightness', $event.value)" [min]="0" [max]="100"></p-slider>
-            </div>
-        </div>
-    </div>
-
-    <div class="setting-section-wrapper">
         <div class="title">
             <span class="pi pi-print"></span>
             <span>הדפסה</span>
@@ -233,39 +256,59 @@
         <div class="print-form">
             <div class="form-field">
                 <span class="sub-title">מחודש:</span>
-                <p-datepicker
-                    panelStyleClass="custom-datepicker-panel"
-                    [(ngModel)]="printStartDate"
-                    view="month"
-                    dateFormat="mm/yy"
-                    [readonlyInput]="true" 
-                    (click)="$event.stopPropagation()" 
-                />
+                <div class="month-stepper">
+                    <button type="button" class="p-inputnumber-button p-inputnumber-decrement-button stepper-btn" (click)="stepPrintMonth('start', -1)" aria-label="חודש קודם">
+                        <span class="pi pi-minus"></span>
+                    </button>
+                    <p-datepicker
+                        appendTo="body"
+                        panelStyleClass="custom-datepicker-panel"
+                        [panelStyle]="{ 'min-width': '240px' }"
+                        [ngModel]="printStartDate()"
+                        (ngModelChange)="onPrintStartChange($event)"
+                        view="month"
+                        dateFormat="mm/yy"
+                        [readonlyInput]="true"
+                        inputStyleClass="month-picker-input"
+                        (click)="$event.stopPropagation()"
+                    />
+                    <button type="button" class="p-inputnumber-button p-inputnumber-increment-button stepper-btn" (click)="stepPrintMonth('start', 1)" aria-label="חודש הבא">
+                        <span class="pi pi-plus"></span>
+                    </button>
+                </div>
             </div>
             <div class="form-field">
                 <span class="sub-title">עד חודש:</span>
-                <p-datepicker
-                    panelStyleClass="custom-datepicker-panel"
-                    [(ngModel)]="printEndDate"
-                    view="month"
-                    dateFormat="mm/yy"
-                    [readonlyInput]="true" 
-                    [minDate]="printStartDate()"
-                    (click)="$event.stopPropagation()" 
-                />
+                <div class="month-stepper">
+                    <button type="button" class="p-inputnumber-button p-inputnumber-decrement-button stepper-btn" (click)="stepPrintMonth('end', -1)" aria-label="חודש קודם">
+                        <span class="pi pi-minus"></span>
+                    </button>
+                    <p-datepicker
+                        appendTo="body"
+                        panelStyleClass="custom-datepicker-panel"
+                        [panelStyle]="{ 'min-width': '240px' }"
+                        [ngModel]="printEndDate()"
+                        (ngModelChange)="onPrintEndChange($event)"
+                        view="month"
+                        dateFormat="mm/yy"
+                        [readonlyInput]="true"
+                        [minDate]="printStartDate()"
+                        inputStyleClass="month-picker-input"
+                        (click)="$event.stopPropagation()"
+                    />
+                    <button type="button" class="p-inputnumber-button p-inputnumber-increment-button stepper-btn" (click)="stepPrintMonth('end', 1)" aria-label="חודש הבא">
+                        <span class="pi pi-plus"></span>
+                    </button>
+                </div>
             </div>
-            <div class="form-field col-start-2">
+            <div class="form-field copies-field">
                 <span class="sub-title">העתקים:</span>
                 <p-inputnumber class="sets-input" [(ngModel)]="printSets" [min]="1" [showButtons]="true" />
             </div>
         </div>
-
-
-        <div class="flex w-full h-full justify-end items-end" >
-            <p-button size="small" (click)="prepareAndPrint()">
-                <span class="pi pi-print"></span>
-                <span>שלח להדפסה</span>
-            </p-button>
-        </div>
+        <p-button styleClass="print-submit-btn" size="small" (click)="prepareAndPrint()">
+            <span class="pi pi-print"></span>
+            <span>שלח להדפסה</span>
+        </p-button>
     </div>
 </div>

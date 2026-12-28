@@ -402,6 +402,10 @@
 	}
 }
 
+:host ::ng-deep .settings-drawer-panel .p-drawer-header {
+	display: none;
+}
+
 /* --- Print Styles --- */
 @media print {
 	.calender-wrapper,
